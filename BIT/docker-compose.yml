@@ -1,0 +1,46 @@
+version: "3.9"
+
+services:
+  llama_cpp:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args:
+        CUDA_VERSION: "12.8.0"
+        HF_TOKEN: "${HF_TOKEN}"
+    image: local-llm-runtime:cuda12.8
+    container_name: llama_cpp_server
+    command: ["/opt/runtime/run_llama.sh"]
+    restart: unless-stopped
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    env_file:
+      - .env
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    ports:
+      - "8080:8080"
+
+  vllm_server:
+    image: local-llm-runtime:cuda12.8
+    container_name: vllm_api_server
+    depends_on:
+      - llama_cpp
+    command: ["/opt/runtime/run_vllm.sh"]
+    restart: unless-stopped
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    env_file:
+      - .env
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+    ports:
+      - "8000:8000"
