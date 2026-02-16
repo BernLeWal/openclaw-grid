@@ -6,10 +6,13 @@ services:
       context: .
       dockerfile: docker/Dockerfile
       args:
-        CUDA_VERSION: "12.8.0"
+        CUDA_VERSION: "13.1.0"
         HF_TOKEN: "${HF_TOKEN}"
-    image: local-llm-runtime:cuda12.8
+    image: local-llm-runtime:cuda13.1
     container_name: llama_cpp_server
+    volumes:
+      - llama_cpp-BIT-home:/home/tron
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw    
     command: ["/opt/runtime/run_llama.sh"]
     restart: unless-stopped
     environment:
@@ -24,12 +27,25 @@ services:
             - capabilities: [gpu]
     ports:
       - "8080:8080"
+    privileged: true
+    cgroup: host
+    tmpfs:
+      - /run
+      - /run/lock
+    networks:
+      - openclaw-BIT-network
+    stdin_open: true
+    tty: true
+
 
   vllm_server:
-    image: local-llm-runtime:cuda12.8
+    image: local-llm-runtime:cuda13.1
     container_name: vllm_api_server
     depends_on:
       - llama_cpp
+    volumes:
+      - vllm_server-BIT-home:/home/tron
+      - /sys/fs/cgroup:/sys/fs/cgroup:rw      
     command: ["/opt/runtime/run_vllm.sh"]
     restart: unless-stopped
     environment:
@@ -44,3 +60,24 @@ services:
             - capabilities: [gpu]
     ports:
       - "8000:8000"
+    privileged: true
+    cgroup: host
+    tmpfs:
+      - /run
+      - /run/lock
+    networks:
+      - openclaw-BIT-network
+    stdin_open: true
+    tty: true
+
+
+volumes:
+  llama_cpp-BIT-home:
+    driver: local
+  vllm_server-BIT-home:
+    driver: local
+
+
+networks:
+  openclaw-BIT-network:
+    driver: bridge

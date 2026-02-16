@@ -17,7 +17,7 @@ On top of this base image openClaw will be installed.
 ```
 ├── docker-compose.yml        # multi-service stack
 ├── docker/
-│   ├── Dockerfile            # CUDA 12.8 base image, llama.cpp + vLLM
+│   ├── Dockerfile            # CUDA 13.1 base image, llama.cpp + vLLM
 │   ├── runtime/
 │   │   ├── run_llama.sh
 │   │   └── run_vllm.sh
@@ -29,7 +29,8 @@ On top of this base image openClaw will be installed.
 
 ## Prerequisites
 
-1. **NVIDIA driver** supporting CUDA 12.8 on the host.
+1. **NVIDIA driver** supporting CUDA 13.1 on the host.
+    - check the supported CUDA version with 'nvidia-smi'
 2. **Docker Engine** + **docker compose plugin**.
 3. **Hugging Face access token** with acceptance for Meta Llama 3.1 8B Instruct. Phi-3.5 mini is public but still uses the token.
     - see https://huggingface.co/settings/gated-repos
@@ -47,7 +48,7 @@ On top of this base image openClaw will be installed.
 
 ```bash
 docker compose build \
-  --build-arg CUDA_VERSION=12.8.0 \
+  --build-arg CUDA_VERSION=13.1.0 \
   --build-arg HF_TOKEN=$(grep HF_TOKEN .env | cut -d'=' -f2)
 ```
 
@@ -99,5 +100,5 @@ If you need to refresh the weights later, rebuild the image (the `download_model
 ## Troubleshooting
 
 - **HF token errors**: ensure the token is valid and has accepted Meta Llama 3.1 T&Cs.
-- **CUDA mismatches**: the container expects the host driver to support CUDA 12.8; `nvidia-smi` should work on the host.
+- **CUDA mismatches**: the container expects the host driver to support CUDA 13.1; `nvidia-smi` should work on the host.
 - **Slow conversions**: the GGUF conversion can take several minutes and tens of GB disk while building. Keep at least 50 GB free.
